@@ -208,6 +208,7 @@ const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const sr = e => /[\u0600-\u06FF]/.test(e.reps) ? `<span>${ar(e.sets)} مجموعات · ${e.reps}</span>` : `<span dir="ltr">${e.sets} × ${e.reps}</span>`;
 
 function daysSince(d){ const ms = new Date(today()) - new Date(d); return Math.round(ms/86400000); }
+function ago(d){ const n = daysSince(d); if(n <= 0) return "النهاردة"; if(n === 1) return "امبارح"; if(n === 2) return "قبل يومين"; return "قبل " + ar(n) + " أيام"; }
 
 /* ---------- واجهة: النهاردة ---------- */
 function viewToday(){
@@ -222,7 +223,7 @@ function viewToday(){
       <span class="pill">حوالي ${estTime()}</span>
       <span class="pill">${S.mode==="short"?"نسخة قصيرة":"نسخة كاملة"}</span>
     </div>
-    ${last ? `<div class="muted" style="margin-top:8px">آخر مرة خلصت: ${last.name} — قبل ${ar(daysSince(last.date))} يوم</div>` : `<div class="muted" style="margin-top:8px">دي أول جلسة ليك. ابدأ خفيف.</div>`}
+    ${last ? `<div class="muted" style="margin-top:8px">آخر مرة خلصت: ${last.name} — ${ago(last.date)}</div>` : `<div class="muted" style="margin-top:8px">دي أول جلسة ليك. ابدأ خفيف.</div>`}
   </div>`;
   if(done){
     const next = sessionAt(T.pointer);
