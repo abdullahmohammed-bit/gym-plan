@@ -226,6 +226,7 @@ function viewToday(){
   if(done){
     const next = sessionAt(T.pointer);
     head += `<div class="card"><div class="done-badge">تم ✓ خلصت النهاردة. الجلسة الجاية: ${next.name}</div>
+      <div class="muted" style="margin-top:8px">التمارين اللي تحت دي بتاعة الجلسة الجاية، مش النهاردة. ارتاح، وارجع امتى ما تقدر.</div>
       <button class="btn btn-ghost" onclick="undo()">إلغاء (لو ضغطت بالغلط)</button></div>`;
   } else {
     head += `<div class="card"><div class="muted">التسخين قبل أي حاجة: ٣–٤ دقايق مشي أو عجلة، وبعدها أول تمرين بمجموعة خفيفة (نص الوزن) للتعود.</div>
