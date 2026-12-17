@@ -205,6 +205,7 @@ const todayEx = () => todaySession().ex.slice(0, exCount()).map(k => ({k, ...EX[
 const doneToday = () => T.history.some(h => h.date === today());
 const lastDone = () => T.history.length ? T.history[T.history.length-1] : null;
 const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const sr = e => /[\u0600-\u06FF]/.test(e.reps) ? `<span>${ar(e.sets)} مجموعات · ${e.reps}</span>` : `<span dir="ltr">${e.sets} × ${e.reps}</span>`;
 
 function daysSince(d){ const ms = new Date(today()) - new Date(d); return Math.round(ms/86400000); }
 
@@ -247,7 +248,7 @@ function exCard(e, i, sid){
       <div class="ex-num">${ar(i+1)}</div>
       <div class="ex-title">
         <b>${e.ar}</b><span>${e.en}</span>
-        <div class="ex-meta"><span class="pill">${e.m}</span><span class="pill">${ar(e.sets+" × "+e.reps)}</span><span class="pill">${ar("راحة "+e.rest)}</span></div>
+        <div class="ex-meta"><span class="pill">${e.m}</span><span class="pill">${sr(e)}</span><span class="pill">${ar("راحة "+e.rest)}</span></div>
       </div>
     </div>
     <div class="ex-body">
@@ -290,7 +291,7 @@ function viewPlan(){
    </div>`;
   SESSIONS.forEach((s,idx) => {
     h += `<div class="card"><h2>${s.name}</h2><div class="muted">${s.focus}</div>
-      <table class="plan">${s.ex.map(k=>{const e=EX[k];return `<tr><td>${e.ar}<br><span class="tag">${e.en}</span></td><td>${ar(e.sets+" × "+e.reps)}<br><span class="muted">${ar("راحة "+e.rest)}</span></td></tr>`;}).join("")}</table>
+      <table class="plan">${s.ex.map(k=>{const e=EX[k];return `<tr><td>${e.ar}<br><span class="tag">${e.en}</span></td><td>${sr(e)}<br><span class="muted">${ar("راحة "+e.rest)}</span></td></tr>`;}).join("")}</table>
       <div class="muted" style="margin-top:8px">في اليوم القصير: أول ٤ تمارين بس. في اليوم الطويل: الـ٦ كلهم.</div></div>`;
   });
   h += `<div class="card"><h3>لو الجيم زحمة</h3><div class="muted">كل تمرين فيه بديلين. لو جهاز مشغول، خد البديل وكمّل بالترتيب — مش لازم تعمل نفس التمرين بالظبط.</div></div>`;
