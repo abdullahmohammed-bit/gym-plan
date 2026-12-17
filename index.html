@@ -171,6 +171,14 @@ Object.assign(EX,{
   steps:["قف قدام الكابل وامسك البار بفتحة الكتف.","ثبّت الكوع جنب جسمك.","ادفع لتحت لحد ما الكوع ينفرد.","ارجع ببطء من غير ما الكوع يتحرك."],
   mistake:"تحريك الكوع وانت بتدفع، أو الانحناء بالجسم كله.",
   alts:[{ar:"ترايسبس دمبل فرد",en:"Dumbbell Overhead Extension",how:"امسك دمبل بإيدين فوق راسك وانزل ورا راسك وارجع."},{ar:"ديب على البنش",en:"Bench Dip",how:"إيدك على البنش وانت ورا، وانزل بالجسم وانزل."}]},
+ hipthrust:{ar:"هيب ثراست",en:"Hip Thrust",m:"أرداف وخلفية الفخذ",sets:3,reps:"10–12",rest:"90 ثانية",
+  steps:["اقعد على الأرض وضهرك العلوي مسنود على البنش.","حط البار أو الدمبل على الحوض (بعد ما تحط وسادة).","ارفع الحوض لفوق لحد ما الجسم يبقى خط واحد.","اعصر المؤخرة لحظة، وانزل ببطء."],
+  mistake:"تقويس أسفل الضهر في الأعلى بدل عصر المؤخرة، أو دفع الوزن بالرقبة.",
+  alts:[{ar:"بريدج على الأرض",en:"Glute Bridge",how:"نام على ضهرك وارفع الحوض من غير وزن، نفس الحركة."},{ar:"رومانيان ديدليفت بدمبل",en:"Dumbbell RDL",how:"حركة للأرداف وخلفية الفخذ بس واقف."}]},
+ facepull:{ar:"فيس بول",en:"Face Pull",m:"ديلت خلفي وأعلى الظهر",sets:3,reps:"12–15",rest:"60 ثانية",
+  steps:["اربط الحبل في الكابل على مستوى وشك.","امسك الحبل والكف لتحت والإيد مفرودة.","اسحب ناحية وشك والكوع عالي، والكف يعدي جنب ودنك.","ارجع ببطء من غير ما تسيب شد الكابل."],
+  mistake:"سحب الوزن بالبايسبس أو تنزيل الكوع، فبتتحول لسحب عادي.",
+  alts:[{ar:"ديلت خلفي جهاز",en:"Reverse Pec Deck",how:"اقعد والوسادة قدامك واسحب الإيد لورا على الجنب."},{ar:"سحب أرضي جهاز",en:"Seated Row Machine",how:"لو الحبل مش موجود، سحب أرضي بمسكة واسعة."}]},
  backext:{ar:"باك اكستنشن",en:"Back Extension",m:"أسفل الظهر والكور",sets:2,reps:"12–15",rest:"60 ثانية",
   steps:["اركب الجهاز والوسادة تحت الحوض.","اتنين الإيدين على الصدر.","انزل ببطء من الحوض.","ارجع لفوق لحد ما الجسم يبقى خط واحد، من غير تقويس زيادة."],
   mistake:"الرفع لفوق أوي وتقويس الضهر لورا.",
@@ -187,8 +195,20 @@ const SESSIONS = [
   ex:["legext","pecdeck","rowmachine","curl","pushdown","backext"]}
 ];
 
+/* ---------- أنظمة التمرين ---------- */
+const SPLIT = [
+ {id:"ANT",name:"أنتيريور — أمام الجسم",focus:"صدر + كتف أمامي + ترايسبس + أرجل أمامية + بطن",
+  ex:["legpress","chestpress","inclinepress","shoulderpress","legext","pushdown","cablecrunch"]},
+ {id:"POST",name:"بوستيريور — خلف الجسم",focus:"ظهر + ديلت خلفي + أرداف + خلفية الفخذ + بطن",
+  ex:["pulldown","cablerow","rdl","hipthrust","legcurl","facepull","plank"]}
+];
+const SYSTEMS = {
+ split:{label:"أنتيريور / بوستيريور", sessions:SPLIT, defaultCycle:2},
+ full:{label:"جسم كامل", sessions:SESSIONS, defaultCycle:3}
+};
+
 /* ---------- الحالة ---------- */
-const DEF = {mode:"short", cycle:3, key:""};
+const DEF = {sys:"split", mode:"short", cycle:2, key:""};
 const ST = {pointer:0, history:[], checks:{}};
 const load = (k, d) => { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k)||"{}")); } catch(e){ return {...d}; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -196,9 +216,10 @@ let S = load("gym.settings", DEF);
 let T = load("gym.state", ST);
 if(!Array.isArray(T.history)) T.history = [];
 
-const sessionAt = i => SESSIONS[((i % S.cycle) % SESSIONS.length + SESSIONS.length) % SESSIONS.length];
+const curSys = () => SYSTEMS[S.sys] || SYSTEMS.split;
+const sessionAt = i => { const list = curSys().sessions; const cyc = Math.max(1, Math.min(S.cycle, list.length)); return list[((i % cyc) + cyc) % cyc]; };
 const today = () => new Date().toISOString().slice(0,10);
-const exCount = () => S.mode === "short" ? 4 : 6;
+const exCount = () => S.mode === "short" ? 4 : 99;
 const estTime = () => S.mode === "short" ? "٤٥ دقيقة" : "٦٠–٩٠ دقيقة";
 const todaySession = () => sessionAt(T.pointer);
 const todayEx = () => todaySession().ex.slice(0, exCount()).map(k => ({k, ...EX[k]}));
@@ -222,6 +243,7 @@ function viewToday(){
       <span class="pill">${ar(list.length)} تمارين</span>
       <span class="pill">حوالي ${estTime()}</span>
       <span class="pill">${S.mode==="short"?"نسخة قصيرة":"نسخة كاملة"}</span>
+      <span class="pill">${curSys().label}</span>
     </div>
     ${last ? `<div class="muted" style="margin-top:8px">آخر مرة خلصت: ${last.name} — ${ago(last.date)}</div>` : `<div class="muted" style="margin-top:8px">دي أول جلسة ليك. ابدأ خفيف.</div>`}
   </div>`;
@@ -284,17 +306,20 @@ function undo(){
 /* ---------- واجهة: الخطة ---------- */
 function viewPlan(){
   let h = `<div class="card"><h2>الخطة كلها</h2>
-   <div class="muted">٣ جلسات جسم كامل بتلف ورا بعض. مش مربوطة بأيام الأسبوع — تيجي الجيم، تلعب الجلسة الجاية، وتضغط خلصت، والدورة تتقدم لوحدها.</div>
+   <div class="muted">${ar(curSys().sessions.length)} جلسات (${curSys().label}) بتلف ورا بعض. مش مربوطة بأيام الأسبوع — تيجي الجيم، تلعب الجلسة الجاية، وتضغط خلصت، والدورة تتقدم لوحدها.</div>
    <h3>قبل كل جلسة (٥ دقايق)</h3>
    <div class="muted">٣–٤ دقايق مشي أو عجلة + مجموعة خفيفة من أول تمرين. متطوّلش التسخين، هو بس لتنشيط الجسم.</div>
    <h3>قواعد الوزن</h3>
    <div class="muted">اختار وزن تقدر تعمل بيه كل التكرارات بشكل سليم، وآخر مجموعة يبقى فيها ٢ تكرار احتياطي مش أكتر. لما تعمل أعلى رقم في التكرارات في كل المجموعات مرتين ورا بعض، زوّد الوزن خطوة صغيرة.</div>
    </div>`;
-  SESSIONS.forEach((s,idx) => {
+  curSys().sessions.forEach((s,idx) => {
     h += `<div class="card"><h2>${s.name}</h2><div class="muted">${s.focus}</div>
       <table class="plan">${s.ex.map(k=>{const e=EX[k];return `<tr><td>${e.ar}<br><span class="tag">${e.en}</span></td><td>${sr(e)}<br><span class="muted">${ar("راحة "+e.rest)}</span></td></tr>`;}).join("")}</table>
-      <div class="muted" style="margin-top:8px">في اليوم القصير: أول ٤ تمارين بس. في اليوم الطويل: الـ٦ كلهم.</div></div>`;
+      <div class="muted" style="margin-top:8px">في اليوم القصير: أول ٤ تمارين بس. في اليوم الطويل: الـ${ar(s.ex.length)} كلهم.</div></div>`;
   });
+  const other = S.sys === "split" ? SYSTEMS.full : SYSTEMS.split;
+  h += `<div class="card"><h3>النظام التاني: ${other.label}</h3>
+    <div class="muted">${other.sessions.map(x=>x.name).join(" ← ")} — تقدر تبدّل من الإعدادات في أي وقت.</div></div>`;
   h += `<div class="card"><h3>لو الجيم زحمة</h3><div class="muted">كل تمرين فيه بديلين. لو جهاز مشغول، خد البديل وكمّل بالترتيب — مش لازم تعمل نفس التمرين بالظبط.</div></div>`;
   return h;
 }
@@ -323,6 +348,12 @@ function viewStart(){
 /* ---------- واجهة: إعدادات ---------- */
 function viewSettings(){
   return `<div class="card"><h2>إعدادات الخطة</h2>
+    <label class="field"><b>نظام التمرين</b>
+      <select onchange="setSys(this.value)">
+        <option value="split" ${S.sys==="split"?"selected":""}>أنتيريور / بوستيريور — جلستين</option>
+        <option value="full" ${S.sys==="full"?"selected":""}>جسم كامل — ٣ جلسات</option>
+      </select>
+    </label>
     <label class="field"><b>طول الجلسة</b>
       <select onchange="setMode(this.value)">
         <option value="short" ${S.mode==="short"?"selected":""}>قصيرة — ٤٥ دقيقة (٤ تمارين)</option>
@@ -334,7 +365,7 @@ function viewSettings(){
         ${[2,3,4,5,6].map(n=>`<option value="${n}" ${S.cycle==n?"selected":""}>${ar(n)} جلسات</option>`).join("")}
       </select>
     </label>
-    <div class="muted" style="margin-top:8px">الدورة بتلف لوحدها: ٣ جلسات = A → B → C → A. لو زوّدت العدد، الجلسات بتتكرر بنفس الترتيب.</div>
+    <div class="muted" style="margin-top:8px">الدورة بتلف لوحدها، ومش مربوطة بأيام: ${curSys().sessions.map(x=>x.name.split("—")[0].trim()).join(" ← ")} ← وبعدها من الأول. لو زوّدت عدد الجلسات، الترتيب بيتكرر.</div>
   </div>
   <div class="card"><h2>سجل التمرين</h2>
     ${T.history.length ? T.history.slice(-10).reverse().map(h=>`<div class="alt-row"><b style="display:inline">${h.name}</b> <small>${h.date} — ${h.mode==="short"?"قصيرة":"كاملة"}</small></div>`).join("") : `<div class="muted">لسه مسجلتش أي جلسة.</div>`}
@@ -352,6 +383,7 @@ function viewSettings(){
   </div>`;
 }
 
+function setSys(v){ S.sys = v; S.cycle = SYSTEMS[v].defaultCycle; T.pointer = 0; save("gym.settings",S); save("gym.state",T); render(); }
 function setMode(v){ S.mode=v; save("gym.settings",S); render(); }
 function setCycle(v){ S.cycle=parseInt(v,10); save("gym.settings",S); render(); }
 function saveKey(){ S.key = document.getElementById("aiKey").value.trim(); save("gym.settings",S); alert("اتحفظ على الجهاز."); }
