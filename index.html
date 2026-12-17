@@ -84,6 +84,12 @@ table.plan{width:100%; border-collapse:collapse; font-size:14px; margin-top:8px}
 table.plan td{padding:7px 4px; border-bottom:1px solid var(--line); vertical-align:top}
 table.plan td:first-child{color:var(--muted); width:42%}
 .tag{font-size:12px; color:var(--accent); background:rgba(61,220,151,.12); border-radius:8px; padding:1px 7px}
+.anim{display:block; width:100%; max-width:190px; margin:10px auto 4px; background:var(--card2); border-radius:12px; padding:6px 4px}
+.anim line{stroke:#8fb4ff; stroke-width:3.2; stroke-linecap:round}
+.anim circle{fill:#8fb4ff}
+.anim .ground{stroke:#2f4260; stroke-width:1.5}
+.anim .eq{fill:#2f4260}
+@media (prefers-reduced-motion: reduce){ .anim *{animation:none !important} }
 </style>
 </head>
 <body>
@@ -207,9 +213,68 @@ const SYSTEMS = {
  full:{label:"جسم كامل", sessions:SESSIONS, defaultCycle:3}
 };
 
+
+/* ---------- رسومات متحركة (SVG داخلي) ---------- */
+const POSES = {
+ stand:`<line class="ground" x1="8" y1="86" x2="112" y2="86"/>
+  <g class="to" data-o="56,52"><line x1="56" y1="52" x2="56" y2="30"/><circle cx="56" cy="22" r="6"/>
+    <g class="sh" data-o="56,30"><line x1="56" y1="30" x2="56" y2="44"/>
+      <g class="el" data-o="56,44"><line x1="56" y1="44" x2="56" y2="58"/></g></g></g>
+  <g class="th" data-o="56,52"><line x1="56" y1="52" x2="56" y2="68"/>
+    <g class="kn" data-o="56,68"><line x1="56" y1="68" x2="56" y2="84"/></g></g>`,
+ sit:`<rect class="eq" x="26" y="58" width="48" height="6" rx="2"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
+  <g class="to" data-o="50,54"><line x1="50" y1="54" x2="50" y2="32"/><circle cx="50" cy="24" r="6"/>
+    <g class="sh" data-o="50,32"><line x1="50" y1="32" x2="50" y2="46"/>
+      <g class="el" data-o="50,46"><line x1="50" y1="46" x2="50" y2="60"/></g></g></g>
+  <g class="th" data-o="50,54"><line x1="50" y1="54" x2="68" y2="54"/>
+    <g class="kn" data-o="68,54"><line x1="68" y1="54" x2="68" y2="72"/></g></g>`,
+ lie:`<rect class="eq" x="18" y="52" width="80" height="6" rx="2"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
+  <g class="to" data-o="34,46"><line x1="34" y1="46" x2="70" y2="46"/><circle cx="80" cy="46" r="6"/></g>
+  <g class="sh" data-o="70,46"><line x1="70" y1="46" x2="70" y2="32"/>
+    <g class="el" data-o="70,32"><line x1="70" y1="32" x2="70" y2="18"/></g></g>
+  <g class="th" data-o="34,46"><line x1="34" y1="46" x2="22" y2="54"/>
+    <g class="kn" data-o="22,54"><line x1="22" y1="54" x2="12" y2="66"/></g></g>`
+};
+const ANIM = {
+ legpress:{p:"sit",j:{kn:[-65,0]},dur:2.6},
+ chestpress:{p:"lie",j:{el:[65,0]},dur:2.4},
+ inclinepress:{p:"lie",j:{el:[60,0],sh:[12,0]},dur:2.4},
+ shoulderpress:{p:"sit",j:{sh:[-55,0],el:[55,0]},dur:2.4},
+ cablerow:{p:"sit",j:{sh:[45,0],el:[70,5]},dur:2.4},
+ rowmachine:{p:"sit",j:{sh:[45,0],el:[70,5]},dur:2.4},
+ pulldown:{p:"sit",j:{sh:[-120,-45],el:[35,10]},dur:2.6},
+ lateral:{p:"stand",j:{sh:[-75,-5]},dur:2.6},
+ rdl:{p:"stand",j:{to:[55,0]},dur:2.8},
+ gobletsquat:{p:"stand",j:{to:[18,0],kn:[-70,0]},dur:2.8},
+ plank:{p:"stand",j:{},dur:2.2,hold:1},
+ cablecrunch:{p:"sit",j:{to:[38,0]},dur:2.4},
+ legext:{p:"sit",j:{kn:[65,0]},dur:2.4},
+ pecdeck:{p:"sit",j:{sh:[55,5]},dur:2.4},
+ curl:{p:"stand",j:{el:[-85,-5]},dur:2.2},
+ pushdown:{p:"stand",j:{el:[75,0]},dur:2.2},
+ backext:{p:"lie",j:{to:[-32,0]},dur:2.6},
+ hipthrust:{p:"lie",j:{to:[-28,0]},dur:2.6},
+ facepull:{p:"stand",j:{sh:[-70,-25],el:[65,15]},dur:2.4},
+ legcurl:{p:"lie",j:{kn:[-75,0]},dur:2.4}
+};
+function animSVG(k){
+  const a = ANIM[k] || {p:"stand", j:{}, dur:2.4};
+  const id = "a" + k;
+  let css = "", body = POSES[a.p] || POSES.stand;
+  for (const j in a.j){
+    const [f, t] = a.j[j];
+    css += `#${id} .${j}{animation:${id}-${j} ${a.dur}s ease-in-out infinite alternate}
+@keyframes ${id}-${j}{from{transform:rotate(${f}deg)}to{transform:rotate(${t}deg)}}`;
+  }
+  if (a.hold) css += `#${id} .to{animation:${id}-hold 2.2s ease-in-out infinite alternate}@keyframes ${id}-hold{from{transform:translateY(0)}to{transform:translateY(1.5px)}}`;
+  // attach transform-origin from data-o
+  body = body.replace(/class="([a-z]+)" data-o="([0-9.,]+)"/g, (m, cls, o) => `class="${cls}" style="transform-origin:${o.replace(",", "px ")}px"`);
+  return `<svg id="${id}" class="anim" viewBox="0 0 120 90" aria-hidden="true"><style>${css}</style>${body}</svg>`;
+}
+
 /* ---------- الحالة ---------- */
-const DEF = {sys:"split", mode:"short", cycle:2, key:""};
-const ST = {pointer:0, history:[], checks:{}};
+const DEF = {sys:"split", mode:"short", cycle:2, cardio:10, walk:120, key:""};
+const ST = {pointer:0, history:[], checks:{}, walk:{week:"", min:0}};
 const load = (k, d) => { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k)||"{}")); } catch(e){ return {...d}; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let S = load("gym.settings", DEF);
@@ -228,6 +293,9 @@ const lastDone = () => T.history.length ? T.history[T.history.length-1] : null;
 const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const sr = e => /[\u0600-\u06FF]/.test(e.reps) ? `<span>${ar(e.sets)} مجموعات · ${e.reps}</span>` : `<span dir="ltr">${e.sets} × ${e.reps}</span>`;
 
+function weekKey(){ const d=new Date(); const t=new Date(d.getFullYear(), d.getMonth(), d.getDate()); const day=(t.getDay()+6)%7; t.setDate(t.getDate()-day); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
+function walkMin(){ if(!T.walk || T.walk.week !== weekKey()){ T.walk = {week:weekKey(), min:0}; save("gym.state", T); } return T.walk.min; }
+function addWalk(m){ walkMin(); T.walk.min = Math.max(0, T.walk.min + m); save("gym.state", T); render(); }
 function daysSince(d){ const ms = new Date(today()) - new Date(d); return Math.round(ms/86400000); }
 function ago(d){ const n = daysSince(d); if(n <= 0) return "النهاردة"; if(n === 1) return "امبارح"; if(n === 2) return "قبل يومين"; return "قبل " + ar(n) + " أيام"; }
 
@@ -258,6 +326,21 @@ function viewToday(){
   }
   head += `<div class="muted" style="margin:14px 4px 8px">اضغط على أي تمرين تشوف طريقة عمله والبدائل</div>`;
   head += list.map((e,i) => exCard(e, i, s.id)).join("");
+  if(S.cardio > 0){
+    head += `<div class="card"><h2>كارديو آخر الجلسة</h2>
+      <div class="muted">${ar(S.cardio)} دقايق مشي سريع على المشاية أو عجلة، بعد آخر تمرين. مستوى تقدر تتكلم فيه بس مش تغني.</div>
+      <div class="muted" style="margin-top:6px">الكارديو هنا لصحتك وللحرق الزيادة، مش بديل عن الأوزان.</div></div>`;
+  }
+  const wm = walkMin();
+  head += `<div class="card"><h2>مشي الأسبوع</h2>
+    <div class="big" style="font-size:20px">${ar(wm)} / ${ar(S.walk)} دقيقة</div>
+    <div class="muted">هدف بسيط: مشي عادي أو سريع موزّع على الأسبوع. سجّل اللي مشيته بالزرار.</div>
+    <div style="display:flex; gap:8px; margin-top:10px">
+      <button class="btn btn-ghost" style="margin:0" onclick="addWalk(15)">+١٥ دقيقة</button>
+      <button class="btn btn-ghost" style="margin:0" onclick="addWalk(30)">+٣٠ دقيقة</button>
+      <button class="btn btn-ghost" style="margin:0" onclick="addWalk(-15)">−١٥</button>
+    </div></div>`;
+  head += `<div class="card"><div class="muted">الدهون بتنزل من الجسم كله، مفيش تمرين أو جهاز بيحرق دهون مكان معين. اللي بيفرق: عجز بسيط في الأكل + مشي + أوزان بانتظام.</div></div>`;
   head += `<div class="card"><div class="warn">لو حسّيت بألم حاد في أي مفصل أو ضهرك، وقّف التمرين فورًا واستشير كوتش أو دكتور. وجع العضلة العادي مختلف عن ألم المفصل.</div></div>`;
   return head;
 }
@@ -275,6 +358,7 @@ function exCard(e, i, sid){
       </div>
     </div>
     <div class="ex-body">
+      ${animSVG(e.k)}
       <h3>طريقة العمل</h3>
       <ol class="steps">${e.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
       <div class="box mistake"><b>أشهر غلطة</b>${e.mistake}</div>
@@ -320,6 +404,9 @@ function viewPlan(){
   const other = S.sys === "split" ? SYSTEMS.full : SYSTEMS.split;
   h += `<div class="card"><h3>النظام التاني: ${other.label}</h3>
     <div class="muted">${other.sessions.map(x=>x.name).join(" ← ")} — تقدر تبدّل من الإعدادات في أي وقت.</div></div>`;
+  h += `<div class="card"><h3>الكارديو والمشي</h3>
+    <div class="muted">${S.cardio>0?`${ar(S.cardio)} دقايق كارديو بعد آخر تمرين في كل جلسة.`:"مفيش كارديو مضاف حاليًا."} هدف المشي ${ar(S.walk)} دقيقة في الأسبوع، موزّعة زي ما يناسبك.</div>
+    <div class="muted" style="margin-top:6px">الدهون بتنزل من الجسم كله. مفيش تمرين بيحرق دهون في مكان معين، واللي بيفرق هو عجز بسيط في الأكل مع الحركة اليومية والأوزان.</div></div>`;
   h += `<div class="card"><h3>لو الجيم زحمة</h3><div class="muted">كل تمرين فيه بديلين. لو جهاز مشغول، خد البديل وكمّل بالترتيب — مش لازم تعمل نفس التمرين بالظبط.</div></div>`;
   return h;
 }
@@ -365,6 +452,16 @@ function viewSettings(){
         ${[2,3,4,5,6].map(n=>`<option value="${n}" ${S.cycle==n?"selected":""}>${ar(n)} جلسات</option>`).join("")}
       </select>
     </label>
+    <label class="field"><b>كارديو آخر الجلسة</b>
+      <select onchange="setNum('cardio', this.value)">
+        ${[0,10,15,20].map(n=>`<option value="${n}" ${S.cardio==n?"selected":""}>${n===0?"بدون":ar(n)+" دقايق"}</option>`).join("")}
+      </select>
+    </label>
+    <label class="field"><b>هدف المشي في الأسبوع</b>
+      <select onchange="setNum('walk', this.value)">
+        ${[60,120,150,210].map(n=>`<option value="${n}" ${S.walk==n?"selected":""}>${ar(n)} دقيقة</option>`).join("")}
+      </select>
+    </label>
     <div class="muted" style="margin-top:8px">الدورة بتلف لوحدها، ومش مربوطة بأيام: ${curSys().sessions.map(x=>x.name.split("—")[0].trim()).join(" ← ")} ← وبعدها من الأول. لو زوّدت عدد الجلسات، الترتيب بيتكرر.</div>
   </div>
   <div class="card"><h2>سجل التمرين</h2>
@@ -384,6 +481,7 @@ function viewSettings(){
 }
 
 function setSys(v){ S.sys = v; S.cycle = SYSTEMS[v].defaultCycle; T.pointer = 0; save("gym.settings",S); save("gym.state",T); render(); }
+function setNum(k,v){ S[k]=parseInt(v,10); save("gym.settings",S); render(); }
 function setMode(v){ S.mode=v; save("gym.settings",S); render(); }
 function setCycle(v){ S.cycle=parseInt(v,10); save("gym.settings",S); render(); }
 function saveKey(){ S.key = document.getElementById("aiKey").value.trim(); save("gym.settings",S); alert("اتحفظ على الجهاز."); }
