@@ -89,6 +89,7 @@ table.plan td:first-child{color:var(--muted); width:42%}
 .anim circle{fill:#8fb4ff}
 .anim .ground{stroke:#2f4260; stroke-width:1.5}
 .anim .eq{fill:#2f4260}
+.anim .eqbar{stroke:#2f4260; stroke-width:5}
 @media (prefers-reduced-motion: reduce){ .anim *{animation:none !important} }
 </style>
 </head>
@@ -256,6 +257,11 @@ const POSES = {
       <g class="el" data-o="50,46"><line x1="50" y1="46" x2="50" y2="60"/></g></g></g>
   <g class="th" data-o="50,54"><line x1="50" y1="54" x2="68" y2="54"/>
     <g class="kn" data-o="68,54"><line x1="68" y1="54" x2="68" y2="72"/></g></g>`,
+ hang:`<line class="eqbar" x1="16" y1="10" x2="104" y2="10"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
+  <g class="to" data-o="60,52"><line x1="60" y1="52" x2="60" y2="30"/><circle cx="60" cy="22" r="6"/>
+    <g class="sh" data-o="60,30"><line x1="60" y1="30" x2="60" y2="12"/></g></g>
+  <g class="th" data-o="60,52"><line x1="60" y1="52" x2="60" y2="70"/>
+    <g class="kn" data-o="60,70"><line x1="60" y1="70" x2="60" y2="86"/></g></g>`,
  lie:`<rect class="eq" x="18" y="52" width="80" height="6" rx="2"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
   <g class="to" data-o="34,46"><line x1="34" y1="46" x2="70" y2="46"/><circle cx="80" cy="46" r="6"/></g>
   <g class="sh" data-o="70,46"><line x1="70" y1="46" x2="70" y2="32"/>
@@ -288,7 +294,7 @@ const ANIM = {
  hammercurl:{p:"stand",j:{el:[-85,-5]},dur:2.2},
  skullcrusher:{p:"lie",j:{el:[70,0]},dur:2.2},
  reardelt:{p:"sit",j:{sh:[45,0]},dur:2.4},
- hangingknee:{p:"lie",j:{th:[-55,0]},dur:2.4},
+ hangingknee:{p:"hang",j:{th:[-70,0],kn:[-35,0]},dur:2.4},
  farmerscarry:{p:"stand",j:{to:[4,0]},lift:[0,-2],dur:2.2},
  pushup:{p:"lie",j:{el:[65,0],sh:[8,0]},dur:2.4}
 };
