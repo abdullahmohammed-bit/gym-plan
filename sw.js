@@ -3,7 +3,7 @@
    عند التنشيط بنمسح كاشات gymplan القديمة بس، وأي كاش تابع لتطبيق تاني
    على نفس الدومين (زي أداة ESP32) بنسيبه زي ما هو. */
 const PREFIX = "gymplan-";
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = PREFIX + VERSION;
 const LEGACY = ["gym-v1", "gym-v2", "gym-v3", "gym-v4"];
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
