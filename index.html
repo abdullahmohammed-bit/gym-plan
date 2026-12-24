@@ -90,6 +90,12 @@ table.plan td:first-child{color:var(--muted); width:42%}
 .anim .ground{stroke:#2f4260; stroke-width:1.5}
 .anim .eq{fill:#2f4260}
 .anim .eqbar{stroke:#2f4260; stroke-width:5}
+.anim .db{fill:#5b7bab}
+.thumb{flex:0 0 64px}
+.thumb .anim{max-width:64px; margin:0; padding:3px 2px}
+.seg{display:flex; gap:6px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:12px}
+.seg button{flex:1; background:none; border:0; color:var(--muted); font-family:inherit; font-size:13.5px; padding:8px 4px; border-radius:9px; cursor:pointer}
+.seg button.on{background:var(--card); color:var(--accent); font-weight:700}
 @media (prefers-reduced-motion: reduce){ .anim *{animation:none !important} }
 </style>
 </head>
@@ -248,13 +254,13 @@ const POSES = {
  stand:`<line class="ground" x1="8" y1="86" x2="112" y2="86"/>
   <g class="to" data-o="56,52"><line x1="56" y1="52" x2="56" y2="30"/><circle cx="56" cy="22" r="6"/>
     <g class="sh" data-o="56,30"><line x1="56" y1="30" x2="56" y2="44"/>
-      <g class="el" data-o="56,44"><line x1="56" y1="44" x2="56" y2="58"/></g></g></g>
+      <g class="el" data-o="56,44"><line x1="56" y1="44" x2="56" y2="58"/><rect class="db" x="50" y="55" width="12" height="5" rx="2"/></g></g></g>
   <g class="th" data-o="56,52"><line x1="56" y1="52" x2="56" y2="68"/>
     <g class="kn" data-o="56,68"><line x1="56" y1="68" x2="56" y2="84"/></g></g>`,
  sit:`<rect class="eq" x="26" y="58" width="48" height="6" rx="2"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
   <g class="to" data-o="50,54"><line x1="50" y1="54" x2="50" y2="32"/><circle cx="50" cy="24" r="6"/>
     <g class="sh" data-o="50,32"><line x1="50" y1="32" x2="50" y2="46"/>
-      <g class="el" data-o="50,46"><line x1="50" y1="46" x2="50" y2="60"/></g></g></g>
+      <g class="el" data-o="50,46"><line x1="50" y1="46" x2="50" y2="60"/><rect class="db" x="44" y="57" width="12" height="5" rx="2"/></g></g></g>
   <g class="th" data-o="50,54"><line x1="50" y1="54" x2="68" y2="54"/>
     <g class="kn" data-o="68,54"><line x1="68" y1="54" x2="68" y2="72"/></g></g>`,
  hang:`<line class="eqbar" x1="16" y1="10" x2="104" y2="10"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
@@ -263,44 +269,51 @@ const POSES = {
   <g class="th" data-o="60,52"><line x1="60" y1="52" x2="60" y2="70"/>
     <g class="kn" data-o="60,70"><line x1="60" y1="70" x2="60" y2="86"/></g></g>`,
  lie:`<rect class="eq" x="18" y="52" width="80" height="6" rx="2"/><line class="ground" x1="8" y1="86" x2="112" y2="86"/>
-  <g class="to" data-o="34,46"><line x1="34" y1="46" x2="70" y2="46"/><circle cx="80" cy="46" r="6"/></g>
-  <g class="sh" data-o="70,46"><line x1="70" y1="46" x2="70" y2="32"/>
-    <g class="el" data-o="70,32"><line x1="70" y1="32" x2="70" y2="18"/></g></g>
+  <g class="to" data-o="34,46"><line x1="34" y1="46" x2="70" y2="46"/><circle cx="80" cy="46" r="6"/>
+    <g class="sh" data-o="70,46"><line x1="70" y1="46" x2="70" y2="32"/>
+      <g class="el" data-o="70,32"><line x1="70" y1="32" x2="70" y2="18"/><rect class="db" x="64" y="13" width="12" height="5" rx="2"/></g></g></g>
   <g class="th" data-o="34,46"><line x1="34" y1="46" x2="22" y2="54"/>
-    <g class="kn" data-o="22,54"><line x1="22" y1="54" x2="12" y2="66"/></g></g>`
+    <g class="kn" data-o="22,54"><line x1="22" y1="54" x2="12" y2="66"/></g></g>`,
+ plank:`<line class="ground" x1="8" y1="86" x2="112" y2="86"/>
+  <g class="to" data-o="44,58"><line x1="44" y1="58" x2="74" y2="46"/><circle cx="83" cy="43" r="6"/>
+    <g class="sh" data-o="74,46"><line x1="74" y1="46" x2="74" y2="64"/>
+      <g class="el" data-o="74,64"><line x1="74" y1="64" x2="74" y2="82"/></g></g></g>
+  <g class="th" data-o="44,58"><line x1="44" y1="58" x2="22" y2="68"/>
+    <g class="kn" data-o="22,68"><line x1="22" y1="68" x2="14" y2="82"/></g></g>`
 };
+
 const ANIM = {
- legpress:{p:"sit",j:{kn:[-65,0]},dur:2.6},
- chestpress:{p:"lie",j:{el:[65,0]},dur:2.4},
- inclinepress:{p:"lie",j:{el:[60,0],sh:[12,0]},dur:2.4},
- shoulderpress:{p:"sit",j:{sh:[-55,0],el:[55,0]},dur:2.4},
- cablerow:{p:"sit",j:{sh:[45,0],el:[70,5]},dur:2.4},
- rowmachine:{p:"sit",j:{sh:[45,0],el:[70,5]},dur:2.4},
- pulldown:{p:"sit",j:{sh:[-120,-45],el:[35,10]},dur:2.6},
- lateral:{p:"stand",j:{sh:[-75,-5]},dur:2.6},
- rdl:{p:"stand",j:{to:[55,0]},dur:2.8},
- gobletsquat:{p:"stand",j:{to:[18,0],kn:[-70,0]},dur:2.8},
- plank:{p:"stand",j:{},dur:2.2,hold:1},
- cablecrunch:{p:"sit",j:{to:[38,0]},dur:2.4},
- legext:{p:"sit",j:{kn:[65,0]},dur:2.4},
- pecdeck:{p:"sit",j:{sh:[55,5]},dur:2.4},
- curl:{p:"stand",j:{el:[-85,-5]},dur:2.2},
- pushdown:{p:"stand",j:{el:[75,0]},dur:2.2},
- backext:{p:"lie",j:{to:[-32,0]},dur:2.6},
- hipthrust:{p:"lie",j:{to:[-28,0]},dur:2.6},
- facepull:{p:"stand",j:{sh:[-70,-25],el:[65,15]},dur:2.4},
- legcurl:{p:"lie",j:{kn:[-75,0]},dur:2.4},
- calfraise:{p:"stand",j:{kn:[0,-6]},lift:[0,-5],dur:1.8},
- hammercurl:{p:"stand",j:{el:[-85,-5]},dur:2.2},
- skullcrusher:{p:"lie",j:{el:[70,0]},dur:2.2},
- reardelt:{p:"sit",j:{sh:[45,0]},dur:2.4},
+ legpress:{p:"sit",j:{kn:[-70,0]},dur:2.6},
+ chestpress:{p:"lie",j:{el:[62,-4],sh:[10,0]},dur:2.4},
+ inclinepress:{p:"lie",j:{el:[70,-8],sh:[18,0]},dur:2.4},
+ shoulderpress:{p:"sit",j:{sh:[-60,0],el:[50,0]},dur:2.4},
+ cablerow:{p:"sit",j:{sh:[42,0],el:[76,6]},dur:2.4},
+ rowmachine:{p:"sit",j:{sh:[52,0],el:[82,0]},dur:2.6},
+ pulldown:{p:"sit",j:{sh:[-115,-42],el:[40,10]},dur:2.6},
+ lateral:{p:"stand",j:{sh:[-80,-4]},dur:2.6},
+ rdl:{p:"stand",j:{to:[52,0],kn:[-8,0]},dur:2.8},
+ gobletsquat:{p:"stand",j:{to:[20,0],kn:[-75,0]},lift:[0,-6],dur:2.8},
+ plank:{p:"plank",j:{},dur:2.2,hold:1},
+ cablecrunch:{p:"sit",j:{to:[36,0]},dur:2.4},
+ legext:{p:"sit",j:{kn:[70,0]},dur:2.4},
+ pecdeck:{p:"sit",j:{sh:[50,4],el:[-14,0]},dur:2.4},
+ curl:{p:"stand",j:{el:[-95,-4]},dur:2.2},
+ pushdown:{p:"stand",j:{el:[85,0]},dur:2.2},
+ backext:{p:"lie",j:{to:[-34,0]},dur:2.6},
+ hipthrust:{p:"lie",j:{to:[-30,0]},lift:[0,-3],dur:2.6},
+ facepull:{p:"stand",j:{sh:[-70,-28],el:[70,18]},dur:2.4},
+ legcurl:{p:"lie",j:{kn:[-80,0]},dur:2.4},
+ calfraise:{p:"stand",j:{kn:[0,-9]},lift:[0,-7],dur:1.8},
+ hammercurl:{p:"stand",j:{el:[-88,0],sh:[-8,0]},dur:2.2},
+ skullcrusher:{p:"lie",j:{el:[78,0],sh:[-10,0]},dur:2.2},
+ reardelt:{p:"sit",j:{sh:[46,-8],el:[-10,0]},dur:2.4},
  hangingknee:{p:"hang",j:{th:[-70,0],kn:[-35,0]},dur:2.4},
  farmerscarry:{p:"stand",j:{to:[4,0]},lift:[0,-2],dur:2.2},
- pushup:{p:"lie",j:{el:[65,0],sh:[8,0]},dur:2.4}
+ pushup:{p:"plank",j:{el:[-45,0],to:[6,0]},dur:2.4}
 };
-function animSVG(k){
+function animSVG(k, sfx){
   const a = ANIM[k] || {p:"stand", j:{}, dur:2.4};
-  const id = "a" + k;
+  const id = "a" + k + (sfx || "");
   let css = "", body = POSES[a.p] || POSES.stand;
   for (const j in a.j){
     const [f, t] = a.j[j];
@@ -309,8 +322,8 @@ function animSVG(k){
   }
   if (a.hold) css += `#${id} .to{animation:${id}-hold 2.2s ease-in-out infinite alternate}@keyframes ${id}-hold{from{transform:translateY(0)}to{transform:translateY(1.5px)}}`;
   if (a.lift) css += `#${id} .all{animation:${id}-lift ${a.dur}s ease-in-out infinite alternate}@keyframes ${id}-lift{from{transform:translateY(${a.lift[0]}px)}to{transform:translateY(${a.lift[1]}px)}}`;
-  // attach transform-origin from data-o
-  body = body.replace(/class="([a-z]+)" data-o="([0-9.,]+)"/g, (m, cls, o) => `class="${cls}" style="transform-origin:${o.replace(",", "px ")}px"`);
+  // origin لكل مفصل: لازم الوحدة px على القيمتين، وإلا المتصفح بيرمي القيمة ويلف الرسم كله من نصه
+  body = body.replace(/class="([a-z]+)" data-o="([0-9.]+),([0-9.]+)"/g, (m, cls, x, y) => `class="${cls}" style="transform-origin:${x}px ${y}px"`);
   return `<svg id="${id}" class="anim" viewBox="0 0 120 90" aria-hidden="true"><style>${css}</style><g class="all">${body}</g></svg>`;
 }
 
@@ -344,6 +357,14 @@ function ago(d){ const n = daysSince(d); if(n <= 0) return "النهاردة"; i
 /* ---------- واجهة: النهاردة ---------- */
 function viewToday(){
   const s = todaySession(), list = todayEx(), done = doneToday();
+  const seg = `<div class="seg">
+      <button class="${S.sys==="split"?"on":""}" onclick="setSys('split')">أنتيريور / بوستيريور</button>
+      <button class="${S.sys==="full"?"on":""}" onclick="setSys('full')">جسم كامل</button>
+    </div>
+    <div class="seg">
+      <button class="${S.mode==="short"?"on":""}" onclick="setMode('short')">قصيرة ٤٥ د</button>
+      <button class="${S.mode==="full"?"on":""}" onclick="setMode('full')">كاملة ٩٠ د</button>
+    </div>`;
   const last = lastDone();
   let head = `<div class="card">
     <div class="muted">الجلسة الجاية في الدورة</div>
@@ -366,12 +387,13 @@ function viewToday(){
     head += `<div class="card"><div class="muted">التسخين قبل أي حاجة: ٣–٤ دقايق مشي أو عجلة، وبعدها أول تمرين بمجموعة خفيفة (نص الوزن) للتعود.</div>
       <button class="btn btn-main" onclick="finish()">خلصت الجلسة ✓</button></div>`;
   }
-  head += `<div class="muted" style="margin:14px 4px 8px">اضغط على أي تمرين تشوف طريقة عمله والبدائل</div>`;
+  head += `<div class="muted" style="margin:14px 4px 8px">كل تمرين جنبه رسمة متحركة بتوضح الحركة. اضغط على التمرين تشوف الخطوات والبدائل.</div>`;
   head += list.map((e,i) => exCard(e, i, s.id)).join("");
   if(S.cardio > 0){
     head += `<div class="card"><h2>كارديو آخر الجلسة</h2>
       <div class="muted">${ar(S.cardio)} دقايق مشي سريع على المشاية أو عجلة، بعد آخر تمرين. مستوى تقدر تتكلم فيه بس مش تغني.</div>
-      <div class="muted" style="margin-top:6px">الكارديو هنا لصحتك وللحرق الزيادة، مش بديل عن الأوزان.</div></div>`;
+      <div class="muted" style="margin-top:6px">الكارديو هنا لصحتك وللحرق الزيادة، مش بديل عن الأوزان.</div>
+      <div class="muted" style="margin-top:6px">على المشاية: ابدأ ٥ دقايق ميل صفر وسرعة تقدر تتكلم فيها. بعد كده غيّر حاجة واحدة بس — سرعة، أو ميل، أو وقت — مش التلاتة مع بعض.</div></div>`;
   }
   const wm = walkMin();
   head += `<div class="card"><h2>مشي الأسبوع</h2>
@@ -384,7 +406,7 @@ function viewToday(){
     </div></div>`;
   head += `<div class="card"><div class="muted">الدهون بتنزل من الجسم كله، مفيش تمرين أو جهاز بيحرق دهون مكان معين. اللي بيفرق: عجز بسيط في الأكل + مشي + أوزان بانتظام.</div></div>`;
   head += `<div class="card"><div class="warn">لو حسّيت بألم حاد في أي مفصل أو ضهرك، وقّف التمرين فورًا واستشير كوتش أو دكتور. وجع العضلة العادي مختلف عن ألم المفصل.</div></div>`;
-  return head;
+  return seg + head;
 }
 
 function exCard(e, i, sid){
@@ -398,6 +420,7 @@ function exCard(e, i, sid){
         <b>${e.ar}</b><span>${e.en}</span>
         <div class="ex-meta"><span class="pill">${e.m}</span><span class="pill">${sr(e)}</span><span class="pill">${ar("راحة "+e.rest)}</span></div>
       </div>
+      <div class="thumb">${animSVG(e.k, "t")}</div>
     </div>
     <div class="ex-body">
       ${animSVG(e.k)}
@@ -522,7 +545,7 @@ function viewSettings(){
   </div>`;
 }
 
-function setSys(v){ S.sys = v; S.cycle = SYSTEMS[v].defaultCycle; T.pointer = 0; save("gym.settings",S); save("gym.state",T); render(); }
+function setSys(v){ if(v!==S.sys){ T.pointer = 0; } S.sys = v; S.cycle = SYSTEMS[v].defaultCycle; save("gym.settings",S); save("gym.state",T); render(); }
 function setNum(k,v){ S[k]=parseInt(v,10); save("gym.settings",S); render(); }
 function setMode(v){ S.mode=v; save("gym.settings",S); render(); }
 function setCycle(v){ S.cycle=parseInt(v,10); save("gym.settings",S); render(); }
