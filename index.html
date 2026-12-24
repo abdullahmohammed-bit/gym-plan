@@ -91,8 +91,8 @@ table.plan td:first-child{color:var(--muted); width:42%}
 .anim .eq{fill:#2f4260}
 .anim .eqbar{stroke:#2f4260; stroke-width:5}
 .anim .db{fill:#5b7bab}
-.thumb{flex:0 0 64px}
-.thumb .anim{max-width:64px; margin:0; padding:3px 2px}
+.thumb{flex:0 0 76px}
+.thumb .anim{max-width:76px; margin:0; padding:3px 2px}
 .seg{display:flex; gap:6px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:12px}
 .seg button{flex:1; background:none; border:0; color:var(--muted); font-family:inherit; font-size:13.5px; padding:8px 4px; border-radius:9px; cursor:pointer}
 .seg button.on{background:var(--card); color:var(--accent); font-weight:700}
@@ -471,6 +471,7 @@ function viewPlan(){
     <div class="muted">${other.sessions.map(x=>x.name).join(" ← ")} — تقدر تبدّل من الإعدادات في أي وقت.</div></div>`;
   h += `<div class="card"><h3>الكارديو والمشي</h3>
     <div class="muted">${S.cardio>0?`${ar(S.cardio)} دقايق كارديو بعد آخر تمرين في كل جلسة.`:"مفيش كارديو مضاف حاليًا."} هدف المشي ${ar(S.walk)} دقيقة في الأسبوع، موزّعة زي ما يناسبك.</div>
+    <div class="muted" style="margin-top:6px">على المشاية: ابدأ ٥ دقايق ميل صفر وسرعة تقدر تتكلم فيها، وبعد كده غيّر حاجة واحدة بس — سرعة، أو ميل، أو وقت — مش التلاتة مع بعض.</div>
     <div class="muted" style="margin-top:6px">الدهون بتنزل من الجسم كله. مفيش تمرين بيحرق دهون في مكان معين، واللي بيفرق هو عجز بسيط في الأكل مع الحركة اليومية والأوزان.</div></div>`;
   h += `<div class="card"><h3>لو الجيم زحمة</h3><div class="muted">كل تمرين فيه بديلين. لو جهاز مشغول، خد البديل وكمّل بالترتيب — مش لازم تعمل نفس التمرين بالظبط.</div></div>`;
   return h;
